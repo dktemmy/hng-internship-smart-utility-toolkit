@@ -1,50 +1,89 @@
-# Welcome to your Expo app 👋
+# 🛠️ Utility Toolkit
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![Build Status](https://img.shields.io/badge/Build-v2.10.6-blue?style=for-the-badge&logo=expo)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-## Get started
+A high-performance, precision utility suite built with **React Native**, **Expo**, and **TypeScript**. This toolkit combines essential daily tools into a seamless, **"Obsidian Glass"** themed mobile experience.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 📱 Features
 
-2. Start the app
+### 1. Market & Currency Exchange
+* **Real-time Rates:** Integrated with `ExchangeRate-API` for live global currency tracking.
+* **Fintech UI:** Clean, large-format inputs with dynamic comma formatting and smart font scaling for large denominations.
+* **Error Resilience:** Robust error handling with "Retry" states for spotty network conditions.
 
-   ```bash
-   npx expo start
-   ```
+### 2. BMI Analyzer
+* **Dual System Support:** Full support for both **Metric** (kg/cm) and **Imperial** (lb/in) systems.
+* **Visual Feedback:** Dynamic range indicator bar and status badges based on standard clinical ranges.
 
-In the output, you'll find options to open the app in a
+### 3. Precision Unit Converter
+* **Multi-Category:** Seamless switching between Length, Weight, and Temperature.
+* **Instant Conversion:** Real-time results powered by reactive hooks as the user types.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 4. Adaptive Settings
+* **Preference Management:** Persistent configuration for Dark Mode and Unit Systems.
+* **Security Focused:** Minimalist UI for hardware-level security keys and session management.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## 🚀 Technical Stack
 
-When you're ready, run:
+| Category | Technology |
+| :--- | :--- |
+| **Framework** | [React Native](https://reactnative.dev/) (Expo SDK) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) (Strictly Typed) |
+| **Styling** | [NativeWind](https://www.nativewind.dev/) (Tailwind CSS) |
+| **Icons** | Material Community Icons |
+| **Build Tool** | EAS (Expo Application Services) |
+
+---
+
+## 🎨 Design Philosophy
+The **Obsidian Glass** design system focuses on high-contrast dark mode aesthetics:
+* **Surfaces:** Deep surfaces (`#121212`) layered against true black backgrounds.
+* **Depth:** Subtle border opacities (`rgba(255,255,255,0.08)`) to create a glass-morphism effect.
+* **Accents:** High-saturation accent colors (Blue/Amber) for critical interaction points.
+
+---
+
+## 📦 Installation & Setup
+
+<details>
+<summary>View Step-by-Step Setup</summary>
+
+1.  **Clone the repository:**
+    ```bash
+    git clone [https://github.com/dktemmy/hng-internship-smart-utility-toolkit.git]([https://github.com/your-username/utility-toolkit](https://github.com/dktemmy/hng-internship-smart-utility-toolkit).git)
+    ```
+
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+
+3.  **Configure Environment Variables:**
+    Create a `.env` file in the root directory:
+    ```env
+    EXPO_PUBLIC_API_KEY=your_exchangerate_api_key_here
+    EXPO_PUBLIC_API=exchangerate_base_url
+    ```
+
+4.  **Start the development server:**
+    ```bash
+    npx expo start
+    ```
+</details>
+
+---
+
+## 🛠️ Build Instructions
+To generate a production build using EAS:
 
 ```bash
-npm run reset-project
-```
+# Android
+eas build --platform android --profile preview
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+# iOS
+eas build --platform ios --profile preview
