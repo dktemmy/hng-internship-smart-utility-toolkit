@@ -1,5 +1,5 @@
 import { router } from "expo-router"
-import { ScrollView, Text, TouchableOpacity, View } from "react-native"
+import { ScrollView, Text, View } from "react-native"
 import { Header } from "../components/Header"
 
 import { useEffect, useState } from "react"
@@ -78,9 +78,7 @@ export const Home = () => {
                         onPress={() => router.push('/(tabs)/BMICalc')}
                     />
                 </View>
-                <TouchableOpacity onPress={toggleDarkMode}>
-                    <Text> Dark mode</Text>
-                </TouchableOpacity>
+                
 
             </ScrollView>
         </View>

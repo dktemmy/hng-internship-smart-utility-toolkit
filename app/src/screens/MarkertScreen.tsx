@@ -125,7 +125,9 @@ export const MarketScreen = () => {
 
     useEffect(() => {
         if (data?.conversion_rates) {
-            const amount = parseFloat(sendVal);
+            const sanitizedVal = sendVal.replace(/,/g, '');
+            const amount = parseFloat(sanitizedVal);
+            console.log(amount)
             if (isNaN(amount)) {
                 setReceiveVal("0.00");
                 return;
@@ -136,6 +138,7 @@ export const MarketScreen = () => {
 
             if (fromRate && toRate) {
                 const result = (amount / fromRate) * toRate;
+
                 setReceiveVal(result.toFixed(2));
             }
         }
