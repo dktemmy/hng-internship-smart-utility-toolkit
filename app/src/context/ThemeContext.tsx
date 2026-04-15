@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
   createContext,
   ReactNode,
@@ -7,6 +6,7 @@ import React, {
   useState,
 } from "react";
 import { colors } from "../constants/theme";
+import { getItem, saveItem, STORAGE_KEYS } from "../utils/Storage";
 
 type ColorScheme = typeof colors.light;
 
@@ -21,18 +21,26 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
-    // get the user's choice
-    AsyncStorage.getItem("darkMode").then((value) => {
-      if (value) setIsDarkMode(JSON.parse(value));
-    }).catch((err) => {
-      console.error('Failed to load theme preference:', err)
-    })
+    let isMounted = true
+
+    const loadTheme = async () => {
+      try {
+        const savedTheme = await getItem(STORAGE_KEYS.THEME);
+        if (isMounted && savedTheme !== null) {
+          setIsDarkMode(savedTheme === true || savedTheme === "true");
+        }
+      } catch (error) {
+        console.error("Failed to load theme preference:", error);
+      }
+    };
+    loadTheme();
+    return () => { isMounted = false; };
   }, []);
 
   const toggleDarkMode = async () => {
     const newMode = !isDarkMode;
     setIsDarkMode(newMode);
-    await AsyncStorage.setItem("darkMode", JSON.stringify(newMode));
+    await saveItem(STORAGE_KEYS.THEME, newMode)
   };
 
   const COLORS = isDarkMode ? colors.dark : colors.light;

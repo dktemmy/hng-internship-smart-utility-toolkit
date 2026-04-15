@@ -6,6 +6,7 @@ import { Header } from '../components/Header';
 import { MarketCard } from '../components/MarketCard';
 import useTheme from '../context/ThemeContext';
 import { CurrencyPickerModal } from '../Modal/CurrencyPickerModal';
+import { getItem, saveItem, STORAGE_KEYS } from '../utils/Storage';
 
 
 
@@ -13,8 +14,8 @@ export const MarketScreen = () => {
     const { COLORS } = useTheme();
     const [loading, setLoading] = useState(true);
     const [rates, setRates] = useState<any[]>([]);
-    const [sendVal, setSendVal] = useState('0')
-    const [receiveVal, setReceiveVal] = useState('0')
+    const [sendVal, setSendVal] = useState('0.00')
+    const [receiveVal, setReceiveVal] = useState('0.00')
     const [data, setData] = useState<any>(null)
     const [error, setError] = useState<string | null>(null);
 
@@ -24,6 +25,7 @@ export const MarketScreen = () => {
     const [sendCurrency, setSendCurrency] = useState('USD');
     const [receiveCurrency, setReceiveCurrency] = useState('NGN');
 
+    const sanitizedVal = (sendVal || "0").replace(/,/g, '');
 
 
 
@@ -36,20 +38,33 @@ export const MarketScreen = () => {
     ];
 
 
-    const handleCurrencySelect = (code: string) => {
-        if (activeType === 'send') {
-            setSendCurrency(code);
-        } else {
-            setReceiveCurrency(code);
+    const handleCurrencySelect = async (code: string) => {
+        try {
+            if (activeType === 'send') {
+                setSendCurrency(code);
+                await saveItem(STORAGE_KEYS.SEND_CURRENCY_CODE, code)
+            } else {
+                setReceiveCurrency(code);
+                await saveItem(STORAGE_KEYS.RECEIVE_CURRENCY_CODE, code)
+            }
+        } catch (err) {
+            console.error('Failed to save currency preference:', err);
         }
+
         setIsPickerOpen(false);
     };
 
 
-    const swapCurrency = () => {
+    const swapCurrency = async () => {
         const tempCurrency = sendCurrency
+
         setSendCurrency(receiveCurrency)
         setReceiveCurrency(tempCurrency)
+
+        await saveItem(STORAGE_KEYS.RECEIVE_CURRENCY_CODE, tempCurrency)
+        await saveItem(STORAGE_KEYS.SEND_CURRENCY_CODE, receiveCurrency)
+
+
 
         setSendVal(receiveVal)
     }
@@ -125,10 +140,8 @@ export const MarketScreen = () => {
 
     useEffect(() => {
         if (data?.conversion_rates) {
-            const sanitizedVal = sendVal.replace(/,/g, '');
-            const amount = parseFloat(sanitizedVal);
-            console.log(amount)
-            if (isNaN(amount)) {
+            const amount = parseFloat(sanitizedVal)
+            if (isNaN(amount) || sendVal === '') {
                 setReceiveVal("0.00");
                 return;
             }
@@ -142,9 +155,35 @@ export const MarketScreen = () => {
                 setReceiveVal(result.toFixed(2));
             }
         }
-    }, [sendVal, sendCurrency, receiveCurrency, data]);
+    }, [sendVal, sendCurrency, receiveCurrency, data, sanitizedVal]);
 
-    useEffect(() => { fetchRates(); }, []);
+    useEffect(
+        () => {
+            const loadScreen = async () => {
+                const savedReceiveCurrencyCode = await getItem(STORAGE_KEYS.RECEIVE_CURRENCY_CODE)
+                const savedSendCurrencyCode = await getItem(STORAGE_KEYS.SEND_CURRENCY_CODE)
+                const savedSendVal = await getItem(STORAGE_KEYS.SEND_VAL)
+                if (savedReceiveCurrencyCode !== null && savedSendCurrencyCode !== null) {
+                    setReceiveCurrency(savedReceiveCurrencyCode)
+                    setSendCurrency(savedSendCurrencyCode)
+                    setSendVal(savedSendVal)
+                }
+                if (savedSendVal !== null) {
+                    setSendVal(savedSendVal)
+                }
+            }
+            loadScreen().then(() => fetchRates())
+
+        }, []);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (sanitizedVal) {
+                saveItem(STORAGE_KEYS.SEND_VAL, sanitizedVal);
+            }
+        }, 1000)
+        return () => clearTimeout(timer)
+    }, [sanitizedVal])
 
     return (
         <ScrollView

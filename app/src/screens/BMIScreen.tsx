@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { BMIInput } from "../components/BMIInput";
 import { BMIRangeBar } from "../components/BMIRangeBar";
@@ -6,6 +6,7 @@ import { Header } from "../components/Header";
 import { SystemToggle } from "../components/SystemToggle";
 import useTheme from "../context/ThemeContext";
 import { calculateBMI, getBmiCategory } from "../utils/CalculateBMI";
+import { getItem, saveItem, STORAGE_KEYS } from "../utils/Storage";
 
 
 export const BMIScreen = () => {
@@ -14,6 +15,7 @@ export const BMIScreen = () => {
     const [h, setH] = useState('0');
     const [w, setW] = useState('0');
     const [result, setResult] = useState<number | null>(0);
+    const isInitialLoad = useRef(true);
 
 
     useEffect(() => {
@@ -23,7 +25,40 @@ export const BMIScreen = () => {
 
         }
     }, [h, w, system])
+    useEffect(() => {
+        const loadScreen = async () => {
+            try {
+                const savedSystem = await getItem(STORAGE_KEYS.UNIT_SYSTEM)
+                const savedBMI = await getItem(STORAGE_KEYS.BMI_VALUES)
+                if (savedSystem !== null) {
+                    setSystem(savedSystem)
 
+                }
+                if (savedBMI !== null) {
+                    setH(savedBMI.height ?? '0')
+                    setW(savedBMI.weight ?? '0')
+                }
+                isInitialLoad.current = false;
+            } catch (error) {
+                console.error('Failed to load saved BMI data:', error)
+            }
+        }
+        loadScreen()
+    }, [])
+
+    useEffect(() => {
+        if (isInitialLoad.current) {
+            return
+        }
+        const timer = setTimeout(() => {
+            const dataToSave = {
+                height: h,
+                weight: w
+            }
+            saveItem(STORAGE_KEYS.BMI_VALUES, dataToSave)
+        }, 1000)
+        return () => clearTimeout(timer);
+    }, [h, w])
     const currentCat = result ? getBmiCategory(result) : null;
 
     return (
@@ -37,7 +72,9 @@ export const BMIScreen = () => {
             <Text className="text-4xl font-black mb-2" style={{ color: COLORS.textPrimary }}>BMI Calculator</Text>
             <Text className="text-sm opacity-50 mb-8" style={{ color: COLORS.textPrimary }}>Precision body mass index analysis.</Text>
 
-            <SystemToggle active={system} onSelect={setSystem} />
+            <SystemToggle active={system} onSelect={(newVal) => {
+                setSystem(newVal); saveItem(STORAGE_KEYS.UNIT_SYSTEM, newVal)
+            }} />
 
             <BMIInput label="Height" value={h} unit={system === 'metric' ? 'cm' : 'in'} onChange={setH} />
             <BMIInput label="Weight" value={w} unit={system === 'metric' ? 'kg' : 'lb'} onChange={setW} />

@@ -6,6 +6,7 @@ import { ConversionCard } from "../components/ConversionCard"
 import { Header } from "../components/Header"
 import useTheme from "../context/ThemeContext"
 import { performConversion } from "../utils/Converter"
+import { getItem, saveItem, STORAGE_KEYS } from "../utils/Storage"
 
 export const ConvertScreen = () => {
     const [cat, setCat] = useState<'Length' | 'Weight' | 'Temp'>('Length');
@@ -15,8 +16,9 @@ export const ConvertScreen = () => {
     const [result, setResult] = useState("0.00");
     const { COLORS } = useTheme()
 
-    const handleCategoryChange = (newCat: 'Length' | 'Weight' | 'Temp') => {
+    const handleCategoryChange = async (newCat: 'Length' | 'Weight' | 'Temp') => {
         setCat(newCat);
+        await saveItem(STORAGE_KEYS.METRIC_CATEGORY, newCat)
         if (newCat === 'Length') {
             setFromUnit("Meters");
             setToUnit("Kilometers");
@@ -60,6 +62,42 @@ export const ConvertScreen = () => {
             setResult("0");
         }
     }, [val, fromUnit, toUnit, cat]);
+
+    useEffect(() => {
+        const loadScreen = async () => {
+            const savedItems = await getItem(STORAGE_KEYS.METRIC_CATEGORY)
+            const savedVal = await getItem(STORAGE_KEYS.METRIC_VAL)
+            if (savedItems !== null && ['Length', 'Weight', 'Temp'].includes(savedItems)) {
+                setCat(savedItems as 'Length' | 'Weight' | 'Temp')
+                if (savedItems === 'Length') {
+                    setFromUnit('Meters')
+                    setToUnit('Kilometers')
+                } else if (savedItems === 'Weight') {
+                    setFromUnit('Kilograms')
+                    setToUnit('Pounds')
+                } else {
+                    setFromUnit('Celsius')
+                    setToUnit("Fahrenheit")
+                }
+
+
+
+            }
+            if (savedVal !== null) {
+                setVal(savedVal)
+            }
+        }
+
+        loadScreen()
+
+    }, [])
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            saveItem(STORAGE_KEYS.METRIC_VAL, val)
+        }, 1000)
+        return () => clearTimeout(timer)
+    }, [val])
     return (
         <ScrollView className="flex-1 px-6 pt-4"
             style={{ backgroundColor: COLORS.background }}
