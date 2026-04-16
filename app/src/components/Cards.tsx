@@ -19,7 +19,7 @@ export const Cards = ({ title, subTitle, icon, onPress }: CardsProps) => {
             className="p-6 rounded-[32px] border relative overflow-hidden"
             style={{ 
                 backgroundColor: COLORS.surface,
-                borderColor: COLORS.border // Added border color to theme for Light Mode visibility
+                borderColor: COLORS.border
             }}
             activeOpacity={0.7}
         >
