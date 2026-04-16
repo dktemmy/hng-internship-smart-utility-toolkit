@@ -1,6 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+export type TaskCategory = 'WORK' | 'PERSONAL' | 'HEALTH';
+export interface Task {
+    id: string;
+    text: string;
+    completed: boolean;
+    category: TaskCategory;
+    createdAt: string;
+}
+
+
 export const STORAGE_KEYS = {
+    TASKS: 'user_tasks',
     THEME: 'user_theme',
     UNIT_SYSTEM: 'unit_system',
     USER_PROFILE: 'user_profile',
@@ -9,7 +20,9 @@ export const STORAGE_KEYS = {
     SEND_CURRENCY_CODE: 'send_currency_code',
     RECEIVE_CURRENCY_CODE: 'receive_currency_code',
     BMI_VALUES: 'BMI_values',
-    SEND_VAL: 'send_val'
+    SEND_VAL: 'send_val',
+    DATE_VAL: 'date_val',
+    TASK_CAT: 'task_cat'
 
 };
 
